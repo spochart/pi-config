@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "name": "ruby-pro",
+  "owner": "sickn33",
+  "repo": "antigravity-awesome-skills",
+  "path": "plugins/agentic-awesome-skills-claude/skills/ruby-pro",
+  "branch": "main",
+  "sha": "d6ee783ba8ae83a10bd8738cad4438830999a5bf",
+  "source": "manual"
+}

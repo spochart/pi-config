@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "name": "firebase-auth-basics",
+  "owner": "firebase",
+  "repo": "agent-skills",
+  "path": "skills/firebase-auth-basics",
+  "branch": "main",
+  "sha": "1a98891948b7c7fd64f17b1141e1ed359ddde191",
+  "source": "manual"
+}

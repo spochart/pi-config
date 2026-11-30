@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "name": "caveman",
+  "owner": "JuliusBrussee",
+  "repo": "caveman",
+  "path": "plugins/caveman/skills/caveman",
+  "branch": "main",
+  "sha": "a8664085b9a1ec93660aed73765e392fac0497f7",
+  "source": "manual"
+}

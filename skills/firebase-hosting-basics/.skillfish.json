@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "name": "firebase-hosting-basics",
+  "owner": "firebase",
+  "repo": "agent-skills",
+  "path": "skills/firebase-hosting-basics",
+  "branch": "main",
+  "sha": "d30f301db05c74c3fde1dc2878858628676ea970",
+  "source": "manual"
+}

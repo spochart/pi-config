@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "name": "sanity-best-practices",
+  "owner": "sanity-io",
+  "repo": "agent-toolkit",
+  "path": "skills/sanity-best-practices",
+  "branch": "main",
+  "sha": "1d07d98b5bd19a0d348ebaddce9087a4b9f95d59",
+  "source": "manual"
+}

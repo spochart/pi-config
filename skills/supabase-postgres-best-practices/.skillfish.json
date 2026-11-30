@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "name": "supabase-postgres-best-practices",
+  "owner": "supabase",
+  "repo": "agent-skills",
+  "path": "skills/supabase-postgres-best-practices",
+  "branch": "main",
+  "sha": "6f1495c72c918e6f80c2f69df9005eacd5c57d7a",
+  "source": "manual"
+}

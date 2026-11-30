@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "name": "supabase",
+  "owner": "supabase",
+  "repo": "agent-skills",
+  "path": "skills/supabase",
+  "branch": "main",
+  "sha": "9911179cac6d704329e20c6d27b94175121a4160",
+  "source": "manual"
+}

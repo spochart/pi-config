@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "name": "database-design",
+  "owner": "sickn33",
+  "repo": "antigravity-awesome-skills",
+  "path": "plugins/antigravity-awesome-skills-claude/skills/database-design",
+  "branch": "main",
+  "sha": "cb61a06f1fb1ca4e084cc245a7303c443bac58db",
+  "source": "manual"
+}

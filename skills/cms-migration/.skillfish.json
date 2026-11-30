@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "name": "cms-migration",
+  "owner": "payloadcms",
+  "repo": "skills",
+  "path": "skills/cms-migration",
+  "branch": "main",
+  "sha": "48ec139f8f3ab213335dc518177d480fb73ff61f",
+  "source": "manual"
+}

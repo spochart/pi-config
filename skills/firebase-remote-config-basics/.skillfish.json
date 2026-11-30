@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "name": "firebase-remote-config-basics",
+  "owner": "firebase",
+  "repo": "agent-skills",
+  "path": "skills/firebase-remote-config-basics",
+  "branch": "main",
+  "sha": "8e0c8fdc9c1e9aaed5a81498c600674210ae3642",
+  "source": "manual"
+}

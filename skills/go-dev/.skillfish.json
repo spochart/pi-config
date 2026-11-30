@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "name": "go-dev",
+  "owner": "doccker",
+  "repo": "cc-use-exp",
+  "path": ".antigravity/skills/go-dev",
+  "branch": "main",
+  "sha": "4d306f1e31c5da791dfd107bab6c9b5baa8d39c9",
+  "source": "manual"
+}

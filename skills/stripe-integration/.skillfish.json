@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "name": "stripe-integration",
+  "owner": "wshobson",
+  "repo": "agents",
+  "path": "plugins/payment-processing/skills/stripe-integration",
+  "branch": "main",
+  "sha": "66e29b71af95011b9d820b956ecdfae09d5b069b",
+  "source": "manual"
+}

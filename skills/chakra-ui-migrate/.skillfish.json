@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "name": "chakra-ui-migrate",
+  "owner": "chakra-ui",
+  "repo": "chakra-ui",
+  "path": "skills/chakra-ui-migrate",
+  "branch": "main",
+  "sha": "ca28d46aa9d730bf40d1ec5341d4fcd021e14968",
+  "source": "manual"
+}

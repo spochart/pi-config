@@ -1,0 +1,17 @@
+# Secrets and credentials — never share
+auth.json
+mcp-auth.json
+models-store.json
+*-auth.json
+
+# Installed packages — reinstallable from settings.json packages list
+npm/
+
+# Private history and runtime state
+sessions/
+session-retention/
+.trash/
+bin/
+pi-web-access/
+mcp-last-seen-version.json
+mcp-onboarding.json

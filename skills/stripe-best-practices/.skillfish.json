@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "name": "stripe-best-practices",
+  "owner": "stripe",
+  "repo": "ai",
+  "path": "providers/claude/plugin/skills/stripe-best-practices",
+  "branch": "main",
+  "sha": "f5f0959bea84b17f0f7788ed1100eea7931cafbd",
+  "source": "manual"
+}

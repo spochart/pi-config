@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "mdn": {
+      "url": "https://mcp.mdn.mozilla.net/"
+    },
+    "linear": {
+      "url": "https://mcp.linear.app/mcp"
+    }
+  }
+}

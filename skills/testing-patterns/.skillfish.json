@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "name": "testing-patterns",
+  "owner": "thibautbaissac",
+  "repo": "rails_ai_agents",
+  "path": ".claude_37signals/skills/testing-patterns",
+  "branch": "main",
+  "sha": "a3597134ac27efdc3e48e0ce811c39d0c1a2573e",
+  "source": "manual"
+}

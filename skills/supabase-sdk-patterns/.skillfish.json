@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "name": "supabase-sdk-patterns",
+  "owner": "jeremylongshore",
+  "repo": "claude-code-plugins-plus-skills",
+  "path": "plugins/saas-packs/supabase-pack/skills/supabase-sdk-patterns",
+  "branch": "main",
+  "sha": "3da484e3a30c05c39c536cbfe7acd7696f6f0ad6",
+  "source": "manual"
+}

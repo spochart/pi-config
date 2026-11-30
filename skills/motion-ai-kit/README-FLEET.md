@@ -1,0 +1,2 @@
+# motion-ai-kit (vendored copy of the Motion AI Kit skill)
+Source: https://github.com/motiondivision/ai-kit (MIT) — installed 2026-11-09 via `npx motion-ai@latest` v14.2.0. Upgrade by re-running the installer on G's PC and re-copying `~/.motion-ai-kit/skills/motion/*` here. The MCP servers it expects are hosted: motion = https://mcp.motion.dev, motion-plus = https://mcp.motion.dev/plus (sign in with michael@thatsyourwhat.com for Motion+ tools). Fleet rules live in motion-web-animation/SKILL.md ("Motion+ — LICENSED").
