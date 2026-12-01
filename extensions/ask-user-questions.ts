@@ -34,6 +34,7 @@ interface OptionAnswer {
 	label: string;
 	value: string;
 	index: number;
+	note?: string;
 }
 
 interface OtherAnswer {
@@ -131,7 +132,9 @@ function formatAnswerForModel(answer: AskAnswer): string {
 		case "other":
 			return `Other: ${answer.label}`;
 		case "option":
-			return `${answer.index}. ${answer.label}`;
+			return answer.note
+				? `${answer.index}. ${answer.label} (note: ${answer.note})`
+				: `${answer.index}. ${answer.label}`;
 	}
 }
 
@@ -212,15 +215,26 @@ async function askSingleChoice(
 		{ id: "other", label: otherLabel, value: "__other__", isOther: true },
 	];
 
-	return ctx.ui.custom<AskAnswer | null>((tui: any, theme: any, _kb: any, done: (result: AskAnswer | null) => void) => {
+	return ctx.ui.custom((tui: any, theme: any, _kb: any, done: (result: AskAnswer | null) => void) => {
 		let optionIndex = 0;
-		let editMode = false;
+		let editMode: "other" | "note" | null = null;
+		let noteTargetId: string | undefined;
+		const notes = new Map<string, string>();
 		let cachedLines: string[] | undefined;
 		let cachedWidth = -1;
 		const editor = new Editor(tui, createEditorTheme(theme));
 
 		editor.onSubmit = (value) => {
 			const trimmed = value.trim();
+			if (editMode === "note") {
+				if (noteTargetId) {
+					if (trimmed) notes.set(noteTargetId, trimmed);
+					else notes.delete(noteTargetId);
+				}
+				editMode = null;
+				refresh();
+				return;
+			}
 			if (!trimmed) return;
 			done({ type: "other", label: trimmed, value: trimmed });
 		};
@@ -233,7 +247,7 @@ async function askSingleChoice(
 		function handleInput(data: string) {
 			if (editMode) {
 				if (matchesKey(data, Key.escape)) {
-					editMode = false;
+					editMode = null;
 					editor.setText("");
 					refresh();
 					return;
@@ -253,19 +267,32 @@ async function askSingleChoice(
 				refresh();
 				return;
 			}
+			// Raw byte compare on purpose: 'n' must fire only on key press.
+			// matchesKey would also match kitty-protocol key-release sequences.
+			if (data === "n" || data === "N") {
+				const focused = allOptions[optionIndex];
+				if (focused.isOther) return;
+				editMode = "note";
+				noteTargetId = focused.id;
+				editor.setText(notes.get(focused.id) || "");
+				refresh();
+				return;
+			}
 			if (matchesKey(data, Key.enter)) {
 				const selected = allOptions[optionIndex];
 				if (selected.isOther) {
-					editMode = true;
+					editMode = "other";
 					editor.setText("");
 					refresh();
 					return;
 				}
+				const note = notes.get(selected.id);
 				done({
 					type: "option",
 					label: selected.label,
 					value: selected.value,
 					index: selected.index!,
+					...(note ? { note } : {}),
 				});
 				return;
 			}
@@ -296,15 +323,30 @@ async function askSingleChoice(
 				const option = allOptions[i];
 				const selected = i === optionIndex;
 				const prefix = selected ? theme.fg("accent", "> ") : "  ";
-				const label = option.isOther ? option.label : `${option.index}. ${option.label}`;
+				const label = option.isOther
+					? option.label
+					: `${option.index}. ${option.label}${notes.has(option.id) ? " ✎" : ""}`;
 				const styled = selected ? theme.fg("accent", label) : theme.fg("text", label);
 				add(`${prefix}${styled}`);
 				if (option.description) {
 					addWrapped(lines, theme.fg("muted", option.description), width, "     ");
 				}
+				const note = notes.get(option.id);
+				if (note) {
+					addWrapped(lines, theme.fg("warning", `note: ${note}`), width, "     ");
+				}
 			}
 
-			if (editMode) {
+			if (editMode === "note") {
+				const target = allOptions.find((option) => option.id === noteTargetId);
+				lines.push("");
+				add(theme.fg("muted", target ? ` Add a note to "${target.label}":` : " Add a note:"));
+				for (const line of editor.render(Math.max(1, width - 2))) {
+					add(` ${line}`);
+				}
+				lines.push("");
+				add(theme.fg("dim", " Enter to save note • Esc to discard"));
+			} else if (editMode === "other") {
 				lines.push("");
 				add(theme.fg("muted", " Write your custom answer:"));
 				for (const line of editor.render(Math.max(1, width - 2))) {
@@ -314,7 +356,7 @@ async function askSingleChoice(
 				add(theme.fg("dim", " Enter to submit • Esc to go back"));
 			} else {
 				lines.push("");
-				add(theme.fg("dim", " ↑↓ navigate • Enter select • Esc cancel"));
+				add(theme.fg("dim", " ↑↓ navigate • Enter select • n note • Esc cancel"));
 			}
 
 			add(theme.fg("accent", "─".repeat(width)));
@@ -352,9 +394,11 @@ async function askMultiChoice(
 		submitItem,
 	];
 
-	return ctx.ui.custom<AskAnswer[] | null>((tui: any, theme: any, _kb: any, done: (result: AskAnswer[] | null) => void) => {
+	return ctx.ui.custom((tui: any, theme: any, _kb: any, done: (result: AskAnswer[] | null) => void) => {
 		let optionIndex = 0;
-		let editMode = false;
+		let editMode: "other" | "note" | null = null;
+		let noteTargetId: string | undefined;
+		const notes = new Map<string, string>();
 		let cachedLines: string[] | undefined;
 		let cachedWidth = -1;
 		const selected = new Map<string, AskAnswer>();
@@ -362,9 +406,18 @@ async function askMultiChoice(
 
 		editor.onSubmit = (value) => {
 			const trimmed = value.trim();
+			if (editMode === "note") {
+				if (noteTargetId) {
+					if (trimmed) notes.set(noteTargetId, trimmed);
+					else notes.delete(noteTargetId);
+				}
+				editMode = null;
+				refresh();
+				return;
+			}
 			if (!trimmed) return;
 			selected.set("other", { type: "other", label: trimmed, value: trimmed });
-			editMode = false;
+			editMode = null;
 			refresh();
 		};
 
@@ -390,8 +443,8 @@ async function askMultiChoice(
 		function handleInput(data: string) {
 			if (editMode) {
 				if (matchesKey(data, Key.escape)) {
-					editMode = false;
-					editor.setText(selected.get("other")?.label || "");
+					editMode = null;
+					editor.setText("");
 					refresh();
 					return;
 				}
@@ -410,6 +463,17 @@ async function askMultiChoice(
 				refresh();
 				return;
 			}
+			// Raw byte compare on purpose: 'n' must fire only on key press.
+			// matchesKey would also match kitty-protocol key-release sequences.
+			if (data === "n" || data === "N") {
+				const focused = allItems[optionIndex];
+				if (focused.isOther || focused.isSubmit) return;
+				editMode = "note";
+				noteTargetId = focused.id;
+				editor.setText(notes.get(focused.id) || "");
+				refresh();
+				return;
+			}
 
 			const current = allItems[optionIndex];
 			if (matchesKey(data, Key.space)) {
@@ -419,7 +483,7 @@ async function askMultiChoice(
 						selected.delete("other");
 						refresh();
 					} else {
-						editMode = true;
+						editMode = "other";
 						editor.setText("");
 						refresh();
 					}
@@ -432,12 +496,19 @@ async function askMultiChoice(
 			if (matchesKey(data, Key.enter)) {
 				if (current.isSubmit) {
 					if (selected.size > 0) {
-						done(sortAnswers(Array.from(selected.values())));
+						done(
+							sortAnswers(
+								Array.from(selected.entries()).map(([id, answer]) => {
+									const note = notes.get(id);
+									return note ? { ...answer, note } : answer;
+								}),
+							),
+						);
 					}
 					return;
 				}
 				if (current.isOther) {
-					editMode = true;
+					editMode = "other";
 					editor.setText(selected.get("other")?.label || "");
 					refresh();
 					return;
@@ -496,7 +567,7 @@ async function askMultiChoice(
 
 				const checked = selected.has(item.id);
 				const marker = checked ? "[x]" : "[ ]";
-				const label = `${marker} ${item.index}. ${item.label}`;
+				const label = `${marker} ${item.index}. ${item.label}${notes.has(item.id) ? " ✎" : ""}`;
 				const styled = isFocused
 					? theme.fg("accent", label)
 					: theme.fg(checked ? "success" : "text", label);
@@ -504,9 +575,22 @@ async function askMultiChoice(
 				if (item.description) {
 					addWrapped(lines, theme.fg("muted", item.description), width, "     ");
 				}
+				const note = notes.get(item.id);
+				if (note) {
+					addWrapped(lines, theme.fg("warning", `note: ${note}`), width, "     ");
+				}
 			}
 
-			if (editMode) {
+			if (editMode === "note") {
+				const target = allItems.find((item) => item.id === noteTargetId);
+				lines.push("");
+				add(theme.fg("muted", target ? ` Add a note to "${target.label}":` : " Add a note:"));
+				for (const line of editor.render(Math.max(1, width - 2))) {
+					add(` ${line}`);
+				}
+				lines.push("");
+				add(theme.fg("dim", " Enter to save note • Esc to discard"));
+			} else if (editMode === "other") {
 				lines.push("");
 				add(theme.fg("muted", " Write your custom answer:"));
 				for (const line of editor.render(Math.max(1, width - 2))) {
@@ -519,7 +603,7 @@ async function askMultiChoice(
 				if (selected.size === 0) {
 					add(theme.fg("warning", " Select at least one answer before submitting."));
 				}
-				add(theme.fg("dim", " ↑↓ navigate • Space toggle • Enter edit/submit • Esc cancel"));
+				add(theme.fg("dim", " ↑↓ navigate • Space toggle • Enter edit/submit • n note • Esc cancel"));
 			}
 
 			add(theme.fg("accent", "─".repeat(width)));
@@ -570,7 +654,7 @@ export default function askUserQuestion(pi: ExtensionAPI) {
 		name: "ask_user_question",
 		label: "ask_user_question",
 		description:
-			"Ask the user a single question and pause execution until they answer. Use this when requirements are ambiguous, user preferences are needed, a decision would materially affect implementation, or you need confirmation before proceeding. Ask exactly one question per tool call, and prefer multiple separate tool calls over bundling unrelated questions together.",
+			"Ask the user a single question and pause execution until they answer. Use this when requirements are ambiguous, user preferences are needed, a decision would materially affect implementation, or you need confirmation before proceeding. Ask exactly one question per tool call, and prefer multiple separate tool calls over bundling unrelated questions together. Users may attach a free-text note to any option; the note arrives as part of the answer.",
 		promptSnippet:
 			"Use this tool to ask exactly one clarifying question, missing-requirement question, preference question, or decision question before continuing.",
 		promptGuidelines: [
@@ -579,6 +663,7 @@ export default function askUserQuestion(pi: ExtensionAPI) {
 			'Users will always be able to select "Other" to provide custom text input when options are provided.',
 			"Use multiSelect: true only when you need multiple answers to the same question.",
 			'If you recommend a specific option, make it the first option in the list and add "(Recommended)" at the end of the label.',
+			"Users can attach a free-text note to any option; the note appears in the answer and should be treated as an amendment to that selection.",
 			"Prefer this tool over guessing when requirements, preferences, or implementation choices are unclear.",
 			"Use this tool when multiple valid implementation paths exist and the preferred path depends on user choice.",
 		],
@@ -659,8 +744,10 @@ export default function askUserQuestion(pi: ExtensionAPI) {
 						return `${theme.fg("success", "✓ ")}${theme.fg("accent", answer.label || "(empty response)")}`;
 					case "other":
 						return `${theme.fg("success", "✓ ")}${theme.fg("muted", "Other: ")}${theme.fg("accent", answer.label)}`;
-					case "option":
-						return `${theme.fg("success", "✓ ")}${theme.fg("accent", `${answer.index}. ${answer.label}`)}`;
+					case "option": {
+						const line = `${theme.fg("success", "✓ ")}${theme.fg("accent", `${answer.index}. ${answer.label}`)}`;
+						return answer.note ? `${line}\n  ${theme.fg("muted", `note: ${answer.note}`)}` : line;
+					}
 				}
 			});
 			return new Text(lines.join("\n"), 0, 0);
