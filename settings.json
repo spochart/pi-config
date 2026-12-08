@@ -6,16 +6,16 @@
     "npm:pi-durable-subagents",
     "npm:modern-web-guidance",
     "npm:pi-goal-x",
-    "npm:potetos-for-everyone",
     "npm:pi-observational-memory",
     "npm:pi-web-access",
-    "npm:@saifymatteo/pi-session-retention"
+    "npm:@saifymatteo/pi-session-retention",
+    "npm:@zenspc/pi-pstack"
   ],
-  "lastChangelogVersion": "1.7.0",
+  "lastChangelogVersion": "1.8.0",
   "extensionChangelogVersions": {
     "{\"source\":\"npm:pi-durable-subagents\",\"scope\":\"user\"}": "1.8.0",
     "{\"source\":\"npm:pi-web-access\",\"scope\":\"user\"}": "0.48.0",
-    "{\"source\":\"npm:@saifymatteo/pi-session-retention\",\"scope\":\"user\"}": "0.1.8"
+    "{\"source\":\"npm:@saifymatteo/pi-session-retention\",\"scope\":\"user\"}": "0.1.10"
   },
   "defaultProvider": "opencode-go",
   "defaultModel": "glm-5.3-flash",
