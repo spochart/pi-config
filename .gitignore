@@ -11,8 +11,17 @@ npm/
 sessions/
 session-retention/
 .trash/
-bin/
+
+# Binaries in bin/ — scripts are tracked
+bin/*
+!bin/*.sh
+!bin/*.bash
+!bin/*.py
+!bin/*.rb
+!bin/*.js
+!bin/*.ts
 pi-web-access/
+web-search-cache/
 mcp-last-seen-version.json
 mcp-onboarding.json
 trust.json
