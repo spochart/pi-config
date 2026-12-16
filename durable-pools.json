@@ -1,0 +1,6 @@
+{
+  "pools": {
+    "planning": ["opencode-go/glm-5.4:high"],
+    "implementation": ["opencode-go/glm-5.3-flash:high"]
+  }
+}
